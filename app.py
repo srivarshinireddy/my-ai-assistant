@@ -37,7 +37,7 @@ except ImportError:
 # 1. App settings & Language packs (English + Telugu)
 # ---------------------------------------------------------------------------
 APP_NAME = "My AI Assistant"
-CHAT_MODEL = "llama-3.3-70b-versatile"
+CHAT_MODEL = "openai/gpt-oss-120b"
 WHISPER_MODEL = "whisper-large-v3-turbo"
 
 LANGUAGES = {
