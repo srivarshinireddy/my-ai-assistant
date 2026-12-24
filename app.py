@@ -135,8 +135,8 @@ def create_groq_client(api_key):
         )
     if not api_key:
         raise RuntimeError(
-            "Missing `GROQ_API_KEY`. Add it in **Streamlit Cloud → App Settings → Secrets** "
-            "or set the `GROQ_API_KEY` environment variable."
+            "Missing `GROQ_API_KEY`. Add it in **Render → Environment** "
+            "(or **Streamlit Cloud → Secrets**)."
         )
     return Groq(api_key=api_key)
 
@@ -295,20 +295,26 @@ st.markdown(
             font-weight: 600;
             border: 1px solid rgba(128, 128, 128, 0.3);
         }
-        /* Hide internal Streamlit menu/footer/decoration bars for a cleaner UI. */
+        /* Hide Streamlit menu, footer, and extra toolbar icons for a clean full-screen UI. */
         #MainMenu,
         footer,
         [data-testid="stDecoration"],
+        [data-testid="stToolbarActions"],
+        [data-testid="stDeployButton"],
+        [data-testid="stStatusWidget"],
         [class*="viewerBadge"] {
             display: none !important;
             visibility: hidden !important;
         }
+        /* Keep header transparent so the mobile sidebar arrow (>>) stays tappable. */
+        [data-testid="stHeader"] {
+            background: transparent !important;
+        }
         @media (max-width: 640px) {
             .block-container {
-                padding-top: 1.25rem;
+                padding-top: 3.5rem;
                 padding-left: 0.9rem;
                 padding-right: 0.9rem;
-                /* Extra bottom space on mobile so floating badges never overlap the chat box. */
                 padding-bottom: 5.5rem;
             }
             .hero-title {
