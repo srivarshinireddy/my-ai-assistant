@@ -295,11 +295,21 @@ st.markdown(
             font-weight: 600;
             border: 1px solid rgba(128, 128, 128, 0.3);
         }
+        /* Hide internal Streamlit menu/footer/decoration bars for a cleaner UI. */
+        #MainMenu,
+        footer,
+        [data-testid="stDecoration"],
+        [class*="viewerBadge"] {
+            display: none !important;
+            visibility: hidden !important;
+        }
         @media (max-width: 640px) {
             .block-container {
                 padding-top: 1.25rem;
                 padding-left: 0.9rem;
                 padding-right: 0.9rem;
+                /* Extra bottom space on mobile so floating badges never overlap the chat box. */
+                padding-bottom: 5.5rem;
             }
             .hero-title {
                 font-size: 1.45rem;
