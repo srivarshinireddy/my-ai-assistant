@@ -856,7 +856,7 @@ if not is_ready:
 
 
 # ---------------------------------------------------------------------------
-# 9. Welcome screen: Daily Fun Fact, Prompt of the Day & Starter buttons (Feature #11)
+# 9. Welcome screen: Daily Fun Fact & Prompt of the Day (Feature #11)
 # ---------------------------------------------------------------------------
 daily_lang_key = "te" if selected_lang == "te" else "en"
 day_index = date.today().toordinal()
@@ -886,11 +886,6 @@ if not active_messages and not st.session_state.pending_prompt and not st.sessio
             st.rerun()
 
     st.markdown(lang["try_asking"])
-    cols = st.columns(len(lang["example_prompts"]))
-    for col, suggestion in zip(cols, lang["example_prompts"]):
-        if col.button(suggestion, use_container_width=True):
-            st.session_state.pending_prompt = suggestion
-            st.rerun()
 
 
 # ---------------------------------------------------------------------------
