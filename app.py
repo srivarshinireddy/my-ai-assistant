@@ -651,41 +651,75 @@ st.markdown(
         }
         /* ChatGPT-style bottom chat bar with left '+' button (stays one row on mobile too). */
         .st-key-chatgpt_bar {
-            border: 1px solid rgba(128, 128, 128, 0.38);
+            border: 1px solid rgba(128, 128, 128, 0.36);
             border-radius: 999px;
-            padding: 0.25rem 0.45rem;
-            background: rgba(128, 128, 128, 0.07);
-            margin-top: 0.4rem;
+            padding: 0.25rem 0.4rem;
+            background: rgba(128, 128, 128, 0.08);
+            margin-top: 0.25rem;
         }
         .st-key-chatgpt_bar [data-testid="stHorizontalBlock"] {
             flex-wrap: nowrap !important;
             align-items: center !important;
-            gap: 0.35rem !important;
+            gap: 0.3rem !important;
         }
         .st-key-chatgpt_bar [data-testid="stColumn"] {
             min-width: 0 !important;
+        }
+        /* Fix exact widths for the round '+' and '↑' buttons so they never stretch or clip. */
+        .st-key-chatgpt_bar > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:first-child {
+            flex: 0 0 40px !important;
+            width: 40px !important;
+        }
+        .st-key-chatgpt_bar > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:last-child {
+            flex: 1 1 auto !important;
         }
         .st-key-chatgpt_bar [data-testid="stForm"] {
             padding: 0 !important;
             margin: 0 !important;
             border: none !important;
+            background: transparent !important;
         }
+        .st-key-chatgpt_bar [data-testid="stForm"] [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:first-child {
+            flex: 1 1 auto !important;
+        }
+        .st-key-chatgpt_bar [data-testid="stForm"] [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:last-child {
+            flex: 0 0 40px !important;
+            width: 40px !important;
+        }
+        /* Remove Streamlit's inner rectangle border around the text box so it's ONE sleek pill. */
+        .st-key-chatgpt_bar [data-testid="stTextInput"] > div,
+        .st-key-chatgpt_bar [data-baseweb="input"],
+        .st-key-chatgpt_bar [data-baseweb="base-input"],
         .st-key-chatgpt_bar [data-testid="stTextInput"] input {
             border: none !important;
             background: transparent !important;
             box-shadow: none !important;
+            outline: none !important;
+        }
+        .st-key-chatgpt_bar [data-testid="stTextInput"] input {
+            padding-left: 0.4rem !important;
+            padding-right: 0.3rem !important;
+            font-size: 0.92rem !important;
         }
         .st-key-chatgpt_bar button {
             border-radius: 999px !important;
-            min-height: 2.35rem !important;
-            min-width: 2.35rem !important;
-            padding: 0 0.55rem !important;
+            width: 38px !important;
+            height: 38px !important;
+            min-width: 38px !important;
+            min-height: 38px !important;
+            padding: 0 !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
         }
-        /* Hide the tiny dropdown arrow next to '+' so it looks sleek like ChatGPT. */
-        .st-key-chatgpt_bar [data-testid="stPopover"] button svg {
+        /* Hide Streamlit's chevron dropdown arrow next to '+' across Streamlit versions. */
+        .st-key-chatgpt_bar [data-testid="stPopover"] svg,
+        .st-key-chatgpt_bar [data-testid="stPopoverButton"] svg,
+        .st-key-chatgpt_bar [data-testid="stPopover"] button > div > span:last-child:not(:first-child) {
             display: none !important;
         }
-        .st-key-chatgpt_bar [data-testid="stPopover"] button p {
+        .st-key-chatgpt_bar [data-testid="stPopover"] button p,
+        .st-key-chatgpt_bar [data-testid="stPopoverButton"] p {
             font-size: 1.35rem !important;
             font-weight: 500 !important;
             line-height: 1 !important;
@@ -693,13 +727,47 @@ st.markdown(
         }
         @media (max-width: 640px) {
             .block-container {
-                padding-top: 3.5rem;
-                padding-left: 0.85rem;
-                padding-right: 0.85rem;
-                padding-bottom: 5.5rem;
+                /* Extra top clearance so '>>' sidebar button never touches the hero card. */
+                padding-top: 4.1rem !important;
+                padding-left: 0.8rem !important;
+                padding-right: 0.8rem !important;
+                padding-bottom: 2.5rem !important;
+            }
+            [data-testid="stVerticalBlock"] {
+                gap: 0.6rem !important;
+            }
+            .hero-card {
+                padding: 0.95rem 1.05rem !important;
+                border-radius: 15px !important;
+                margin-bottom: 0.35rem !important;
             }
             .hero-title {
-                font-size: 1.5rem;
+                font-size: 1.35rem !important;
+                margin-bottom: 0.2rem !important;
+            }
+            .hero-subtitle {
+                font-size: 0.84rem !important;
+                line-height: 1.38 !important;
+            }
+            .daily-card {
+                padding: 0.7rem 0.9rem !important;
+                border-radius: 12px !important;
+                margin-bottom: 0.25rem !important;
+                font-size: 0.85rem !important;
+                line-height: 1.38 !important;
+            }
+            .daily-label {
+                font-size: 0.68rem !important;
+                margin-bottom: 0.15rem !important;
+            }
+            h4 {
+                font-size: 1.02rem !important;
+                margin-top: 0.35rem !important;
+                margin-bottom: 0.1rem !important;
+                padding: 0 !important;
+            }
+            .st-key-chatgpt_bar [data-testid="stTextInput"] input {
+                font-size: 0.86rem !important;
             }
         }
     </style>
