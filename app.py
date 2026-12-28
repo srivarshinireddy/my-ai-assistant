@@ -25,7 +25,6 @@ import base64
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime
 import hashlib
-import html
 import io
 import os
 import re
@@ -613,21 +612,6 @@ st.markdown(
             font-size: 0.96rem;
             line-height: 1.45;
         }
-        .badge-row {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.45rem;
-            margin-top: 0.75rem;
-        }
-        .status-badge {
-            display: inline-block;
-            padding: 0.22rem 0.7rem;
-            border-radius: 999px;
-            font-size: 0.78rem;
-            font-weight: 600;
-            border: 1px solid rgba(128, 128, 128, 0.32);
-            background: rgba(128, 128, 128, 0.08);
-        }
         .daily-card {
             padding: 0.95rem 1.15rem;
             border-radius: 14px;
@@ -856,30 +840,13 @@ with st.sidebar:
 # ---------------------------------------------------------------------------
 # 8. Main header banner (Feature #5)
 # ---------------------------------------------------------------------------
-status_badge = "● Online 24/7" if is_ready else "● Setup Needed"
-mode_badge = f"{CHAT_MODES[selected_mode]['icon']} {selected_mode}"
-lang_badge = f"🌐 {lang['badge_text']}"
-doc_badge = (
-    f'<span class="status-badge">📄 {html.escape(st.session_state.uploaded_doc["name"])}</span>'
-    if st.session_state.uploaded_doc
-    else ""
+hero_html = (
+    '<div class="hero-card">'
+    f'<div class="hero-title">🤖 {APP_NAME}</div>'
+    f'<p class="hero-subtitle">{lang["subtitle"]}</p>'
+    '</div>'
 )
-
-st.markdown(
-    f"""
-    <div class="hero-card">
-        <div class="hero-title">🤖 {APP_NAME}</div>
-        <p class="hero-subtitle">{lang["subtitle"]}</p>
-        <div class="badge-row">
-            <span class="status-badge">{status_badge}</span>
-            <span class="status-badge">{mode_badge}</span>
-            <span class="status-badge">{lang_badge}</span>
-            {doc_badge}
-        </div>
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
+st.markdown(hero_html, unsafe_allow_html=True)
 
 if not is_ready:
     st.info(
@@ -900,22 +867,18 @@ if not active_messages and not st.session_state.pending_prompt and not st.sessio
     fact_col, prompt_col = st.columns(2)
     with fact_col:
         st.markdown(
-            f"""
-            <div class="daily-card">
-                <div class="daily-label">💡 Daily Fun Fact</div>
-                <div>{today_fact}</div>
-            </div>
-            """,
+            '<div class="daily-card">'
+            '<div class="daily-label">💡 Daily Fun Fact</div>'
+            f'<div>{today_fact}</div>'
+            '</div>',
             unsafe_allow_html=True,
         )
     with prompt_col:
         st.markdown(
-            f"""
-            <div class="daily-card">
-                <div class="daily-label">✨ Prompt of the Day</div>
-                <div>{today_prompt}</div>
-            </div>
-            """,
+            '<div class="daily-card">'
+            '<div class="daily-label">✨ Prompt of the Day</div>'
+            f'<div>{today_prompt}</div>'
+            '</div>',
             unsafe_allow_html=True,
         )
         if st.button("🚀 Try Prompt of the Day", use_container_width=True):
