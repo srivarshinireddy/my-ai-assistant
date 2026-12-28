@@ -642,6 +642,38 @@ st.markdown(
         [data-testid="stHeader"] {
             background: transparent !important;
         }
+        /* ChatGPT-style bottom chat bar with left '+' button (stays one row on mobile too). */
+        .st-key-chatgpt_bar {
+            border: 1px solid rgba(128, 128, 128, 0.38);
+            border-radius: 999px;
+            padding: 0.25rem 0.45rem;
+            background: rgba(128, 128, 128, 0.07);
+            margin-top: 0.4rem;
+        }
+        .st-key-chatgpt_bar [data-testid="stHorizontalBlock"] {
+            flex-wrap: nowrap !important;
+            align-items: center !important;
+            gap: 0.35rem !important;
+        }
+        .st-key-chatgpt_bar [data-testid="stColumn"] {
+            min-width: 0 !important;
+        }
+        .st-key-chatgpt_bar [data-testid="stForm"] {
+            padding: 0 !important;
+            margin: 0 !important;
+            border: none !important;
+        }
+        .st-key-chatgpt_bar [data-testid="stTextInput"] input {
+            border: none !important;
+            background: transparent !important;
+            box-shadow: none !important;
+        }
+        .st-key-chatgpt_bar button {
+            border-radius: 999px !important;
+            min-height: 2.35rem !important;
+            min-width: 2.35rem !important;
+            padding: 0 0.55rem !important;
+        }
         @media (max-width: 640px) {
             .block-container {
                 padding-top: 3.5rem;
@@ -670,6 +702,9 @@ if "doc_widget_key" not in st.session_state:
 
 if "img_widget_key" not in st.session_state:
     st.session_state.img_widget_key = 0
+
+if "cam_widget_key" not in st.session_state:
+    st.session_state.cam_widget_key = 0
 
 if "chats" not in st.session_state:
     st.session_state.chats = {}
@@ -937,80 +972,7 @@ if st.session_state.last_error:
 
 
 # ---------------------------------------------------------------------------
-# 12. Attachments expander: PDF / Text Upload (#6) & Photo Upload (#7)
-# ---------------------------------------------------------------------------
-with st.expander("📎 Attach PDF, Document, or Photo (optional)"):
-    doc_tab, img_tab = st.tabs(["📄 PDF / Document", "🖼️ Photo / Image"])
-
-    with doc_tab:
-        uploaded_file = st.file_uploader(
-            "Upload a PDF, TXT, or MD file to ask questions about it",
-            type=["pdf", "txt", "md"],
-            key=f"doc_uploader_{st.session_state.doc_widget_key}",
-        )
-        if uploaded_file is not None:
-            doc_bytes = uploaded_file.getvalue()
-            doc_hash = hashlib.md5(doc_bytes).hexdigest()
-            if (
-                not st.session_state.uploaded_doc
-                or st.session_state.uploaded_doc["hash"] != doc_hash
-            ):
-                try:
-                    extracted, was_truncated = extract_document_text(
-                        uploaded_file.name,
-                        doc_bytes,
-                    )
-                    if not extracted:
-                        st.warning("Could not find readable text inside that file.")
-                    else:
-                        st.session_state.uploaded_doc = {
-                            "hash": doc_hash,
-                            "name": uploaded_file.name,
-                            "text": extracted,
-                            "truncated": was_truncated,
-                        }
-                        st.success(
-                            f"Loaded **{uploaded_file.name}** ({len(extracted):,} characters)"
-                            + (" — trimmed to fit limit." if was_truncated else "!")
-                        )
-                except Exception as error:
-                    st.error(f"Could not read file: {error}")
-
-        if st.session_state.uploaded_doc:
-            st.caption(
-                f"Active document: **{st.session_state.uploaded_doc['name']}** — "
-                "ask anything about it below!"
-            )
-            if st.button("Remove document"):
-                st.session_state.uploaded_doc = None
-                st.session_state.doc_widget_key += 1
-                st.rerun()
-
-    with img_tab:
-        uploaded_image = st.file_uploader(
-            "Upload a photo (homework, diagram, screenshot, etc.) and ask a question",
-            type=["png", "jpg", "jpeg", "webp"],
-            key=f"img_uploader_{st.session_state.img_widget_key}",
-        )
-        if uploaded_image is not None:
-            img_bytes = uploaded_image.getvalue()
-            if len(img_bytes) > MAX_IMAGE_BYTES:
-                st.warning("Please upload an image smaller than 4 MB.")
-            else:
-                st.session_state.pending_image = {
-                    "name": uploaded_image.name,
-                    "bytes": img_bytes,
-                    "mime_type": uploaded_image.type or "image/jpeg",
-                }
-                st.image(img_bytes, caption=f"Ready to send: {uploaded_image.name}", width=220)
-                if st.button("Remove photo"):
-                    st.session_state.pending_image = None
-                    st.session_state.img_widget_key += 1
-                    st.rerun()
-
-
-# ---------------------------------------------------------------------------
-# 13. Voice recorder + Text input box
+# 12. Voice recorder + Active attachment chips
 # ---------------------------------------------------------------------------
 voice_prompt = None
 if hasattr(st, "audio_input"):
@@ -1044,7 +1006,121 @@ if hasattr(st, "audio_input"):
                     else:
                         st.warning(lang["no_speech"])
 
-typed_prompt = st.chat_input(lang["input_placeholder"])
+# Show compact preview chips when a document or photo/camera picture is attached.
+if st.session_state.uploaded_doc or st.session_state.pending_image:
+    chip_cols = st.columns(2)
+    with chip_cols[0]:
+        if st.session_state.uploaded_doc:
+            st.caption(f"📄 Attached: **{st.session_state.uploaded_doc['name']}**")
+            if st.button("✕ Remove file", key="remove_doc_chip"):
+                st.session_state.uploaded_doc = None
+                st.session_state.doc_widget_key += 1
+                st.rerun()
+    with chip_cols[1]:
+        if st.session_state.pending_image:
+            st.image(
+                st.session_state.pending_image["bytes"],
+                caption=st.session_state.pending_image["name"],
+                width=120,
+            )
+            if st.button("✕ Remove photo", key="remove_img_chip"):
+                st.session_state.pending_image = None
+                st.session_state.img_widget_key += 1
+                st.session_state.cam_widget_key += 1
+                st.rerun()
+
+
+# ---------------------------------------------------------------------------
+# 13. ChatGPT-style chat bar: [+] (Upload File / Photo / Camera) + Input + Send
+# ---------------------------------------------------------------------------
+typed_prompt = ""
+send_clicked = False
+
+with st.container(key="chatgpt_bar"):
+    plus_col, input_col = st.columns([0.13, 0.87], vertical_alignment="center", gap="small")
+
+    with plus_col:
+        with st.popover("➕", help="Upload file, photo, or take a picture"):
+            doc_tab, img_tab, cam_tab = st.tabs(["📄 File", "🖼️ Photo", "📸 Camera"])
+
+            with doc_tab:
+                uploaded_file = st.file_uploader(
+                    "Upload PDF, TXT, or MD",
+                    type=["pdf", "txt", "md"],
+                    key=f"doc_uploader_{st.session_state.doc_widget_key}",
+                )
+                if uploaded_file is not None:
+                    doc_bytes = uploaded_file.getvalue()
+                    doc_hash = hashlib.md5(doc_bytes).hexdigest()
+                    if (
+                        not st.session_state.uploaded_doc
+                        or st.session_state.uploaded_doc["hash"] != doc_hash
+                    ):
+                        try:
+                            extracted, was_truncated = extract_document_text(
+                                uploaded_file.name,
+                                doc_bytes,
+                            )
+                            if not extracted:
+                                st.warning("No readable text found in that file.")
+                            else:
+                                st.session_state.uploaded_doc = {
+                                    "hash": doc_hash,
+                                    "name": uploaded_file.name,
+                                    "text": extracted,
+                                    "truncated": was_truncated,
+                                }
+                                st.success(f"Loaded {uploaded_file.name}!")
+                        except Exception as error:
+                            st.error(f"Could not read file: {error}")
+
+            with img_tab:
+                uploaded_image = st.file_uploader(
+                    "Upload a photo",
+                    type=["png", "jpg", "jpeg", "webp"],
+                    key=f"img_uploader_{st.session_state.img_widget_key}",
+                )
+                if uploaded_image is not None:
+                    img_bytes = uploaded_image.getvalue()
+                    if len(img_bytes) > MAX_IMAGE_BYTES:
+                        st.warning("Please upload an image smaller than 4 MB.")
+                    else:
+                        st.session_state.pending_image = {
+                            "name": uploaded_image.name,
+                            "bytes": img_bytes,
+                            "mime_type": uploaded_image.type or "image/jpeg",
+                        }
+                        st.image(img_bytes, width=180)
+                        st.success("Photo ready — type your question!")
+
+            with cam_tab:
+                captured_photo = st.camera_input(
+                    "Take a picture",
+                    key=f"cam_input_{st.session_state.cam_widget_key}",
+                )
+                if captured_photo is not None:
+                    cam_bytes = captured_photo.getvalue()
+                    if len(cam_bytes) > MAX_IMAGE_BYTES:
+                        st.warning("Captured photo is too large (> 4 MB).")
+                    else:
+                        st.session_state.pending_image = {
+                            "name": "camera_photo.jpg",
+                            "bytes": cam_bytes,
+                            "mime_type": captured_photo.type or "image/jpeg",
+                        }
+                        st.success("Picture captured — type your question!")
+
+    with input_col:
+        with st.form("chat_bar_form", clear_on_submit=True, border=False):
+            text_col, send_col = st.columns([0.84, 0.16], vertical_alignment="center", gap="small")
+            with text_col:
+                typed_prompt = st.text_input(
+                    "Message",
+                    placeholder=lang["input_placeholder"],
+                    label_visibility="collapsed",
+                )
+            with send_col:
+                send_clicked = st.form_submit_button("↑", use_container_width=True)
 
 user_prompt = None
 image_for_turn = None
@@ -1053,7 +1129,7 @@ if st.session_state.retry_request:
     user_prompt = st.session_state.retry_request["prompt"]
     image_for_turn = st.session_state.retry_request.get("image")
     st.session_state.retry_request = None
-elif typed_prompt:
+elif send_clicked and typed_prompt.strip():
     user_prompt = typed_prompt.strip()
     image_for_turn = st.session_state.pending_image
 elif voice_prompt:
@@ -1074,6 +1150,7 @@ if user_prompt:
     if image_for_turn is not None and st.session_state.pending_image is not None:
         st.session_state.pending_image = None
         st.session_state.img_widget_key += 1
+        st.session_state.cam_widget_key += 1
 
     user_entry = {"role": "user", "content": user_prompt}
     if image_for_turn:
