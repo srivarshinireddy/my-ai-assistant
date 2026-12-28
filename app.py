@@ -58,10 +58,10 @@ WHISPER_MODEL = "whisper-large-v3-turbo"
 MAX_DOC_CHARS = 20000
 MAX_IMAGE_BYTES = 4 * 1024 * 1024  # 4 MB limit for smooth cloud uploads
 
-# Preferred vision models in order (also discovers active ones via client.models.list()).
+# Preferred active vision models on Groq (also discovers active ones via client.models.list()).
 PREFERRED_VISION_MODELS = [
-    "meta-llama/llama-4-scout-17b-16e-instruct",
-    "meta-llama/llama-4-maverick-17b-128e-instruct",
+    "qwen/qwen3.8-27b",
+    "meta-models/muse-spark-open",
 ]
 
 CHAT_MODES = {
@@ -316,7 +316,7 @@ def detect_vision_models(client):
         return list(PREFERRED_VISION_MODELS)
 
     candidates = [m for m in PREFERRED_VISION_MODELS if m in available_ids]
-    keywords = ("vision", "scout", "maverick", "llava")
+    keywords = ("qwen", "muse", "vision", "vl", "scout", "maverick", "llava")
     for model_id in available_ids:
         if model_id not in candidates and any(k in model_id.lower() for k in keywords):
             candidates.append(model_id)
@@ -412,7 +412,14 @@ def ask_groq_vision(client, messages_to_send):
         except Exception as error:
             last_error = error
             msg = str(error).lower()
-            if "404" in msg or "model_not_found" in msg or "does not exist" in msg:
+            if (
+                "404" in msg
+                or "model_not_found" in msg
+                or "does not exist" in msg
+                or "decommissioned" in msg
+                or ("image" in msg and "not support" in msg)
+                or ("invalid_request_error" in msg and "content" in msg)
+            ):
                 continue
             raise
 
@@ -673,6 +680,16 @@ st.markdown(
             min-height: 2.35rem !important;
             min-width: 2.35rem !important;
             padding: 0 0.55rem !important;
+        }
+        /* Hide the tiny dropdown arrow next to '+' so it looks sleek like ChatGPT. */
+        .st-key-chatgpt_bar [data-testid="stPopover"] button svg {
+            display: none !important;
+        }
+        .st-key-chatgpt_bar [data-testid="stPopover"] button p {
+            font-size: 1.35rem !important;
+            font-weight: 500 !important;
+            line-height: 1 !important;
+            margin: 0 !important;
         }
         @media (max-width: 640px) {
             .block-container {
@@ -1037,10 +1054,10 @@ typed_prompt = ""
 send_clicked = False
 
 with st.container(key="chatgpt_bar"):
-    plus_col, input_col = st.columns([0.13, 0.87], vertical_alignment="center", gap="small")
+    plus_col, input_col = st.columns([0.14, 0.86], vertical_alignment="center", gap="small")
 
     with plus_col:
-        with st.popover("➕", help="Upload file, photo, or take a picture"):
+        with st.popover("+", help="Upload file, photo, or take a picture"):
             doc_tab, img_tab, cam_tab = st.tabs(["📄 File", "🖼️ Photo", "📸 Camera"])
 
             with doc_tab:
